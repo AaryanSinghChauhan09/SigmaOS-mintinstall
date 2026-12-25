@@ -288,3 +288,49 @@ pub fn plan_action(
         dry_run,
     })
 }
+
+/// Plan installation of a local `.deb` or `.flatpakref` package file (`captain` parity).
+pub fn plan_local_package(file_path: &Path, dry_run: bool) -> Result<ActionPlan, MintInstallError> {
+    validate_safe_path(file_path)?;
+    if !file_path.is_file() {
+        return Err(MintInstallError::NotFound(file_path.display().to_string()));
+    }
+    let ext = file_path
+        .extension()
+        .and_then(|s| s.to_str())
+        .map(str::to_ascii_lowercase)
+        .unwrap_or_default();
+    let (backend, command) = match ext.as_str() {
+        "deb" => (
+            PackageBackend::Deb,
+            vec![
+                "sigmaos-apt".into(),
+                "install".into(),
+                "-y".into(),
+                file_path.display().to_string(),
+            ],
+        ),
+        "flatpakref" => (
+            PackageBackend::Flatpak,
+            vec![
+                "flatpak".into(),
+                "install".into(),
+                "--noninteractive".into(),
+                file_path.display().to_string(),
+            ],
+        ),
+        other => {
+            return Err(MintInstallError::CatalogParse(format!(
+                "unsupported local package extension '.{other}'"
+            )));
+        }
+    };
+
+    Ok(ActionPlan {
+        id: file_path.display().to_string(),
+        backend,
+        action: "install-local".into(),
+        command,
+        dry_run,
+    })
+}

@@ -2,8 +2,8 @@ use std::fs;
 use std::path::Path;
 
 use sigmaos_mintinstall_lib::{
-    parse_catalog, plan_action, search_catalog, validate_app_id, validate_safe_path,
-    MintInstallError, PackageBackend,
+    parse_catalog, plan_action, plan_local_package, search_catalog, validate_app_id,
+    validate_safe_path, MintInstallError, PackageBackend,
 };
 
 const CATALOG: &str = "\
@@ -76,4 +76,30 @@ fn unknown_catalog_entry_returns_not_found() {
 
     // Assert
     assert_eq!(err, MintInstallError::NotFound("nonexistent-pkg".into()));
+}
+
+#[test]
+fn plan_local_package_handles_deb_and_flatpakref() {
+    // Arrange
+    let root = std::env::temp_dir().join("sigmaos_mintinstall_local_test");
+    let _ = fs::remove_dir_all(&root);
+    fs::create_dir_all(&root).expect("create temp dir");
+    let deb_file = root.join("hello_1.0_amd64.deb");
+    let ref_file = root.join("app.flatpakref");
+    let bad_file = root.join("archive.tar.gz");
+    fs::write(&deb_file, b"deb").expect("write deb");
+    fs::write(&ref_file, b"ref").expect("write flatpakref");
+    fs::write(&bad_file, b"tar").expect("write bad");
+
+    // Act
+    let deb_plan = plan_local_package(&deb_file, true).expect("deb local plan succeeds");
+    let ref_plan = plan_local_package(&ref_file, true).expect("flatpakref local plan succeeds");
+    let bad_err = plan_local_package(&bad_file, true).expect_err("unsupported ext must fail");
+    let _ = fs::remove_dir_all(&root);
+
+    // Assert
+    assert_eq!(deb_plan.backend, PackageBackend::Deb);
+    assert_eq!(deb_plan.action, "install-local");
+    assert_eq!(ref_plan.backend, PackageBackend::Flatpak);
+    assert!(matches!(bad_err, MintInstallError::CatalogParse(_)));
 }

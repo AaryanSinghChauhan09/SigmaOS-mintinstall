@@ -13,5 +13,5 @@ depends_on = ["SigmaOS-packages", "SigmaOS-apt-cache"]
 
 [maturity]
 status = "Implemented"
-test_evidence = "cargo test --offline (4 AAA integration tests: catalog search & verified ranking, ID & path traversal validation, dry-run/apply install/remove planning, missing entry guard)"
+test_evidence = "cargo test --offline (5 AAA integration tests: catalog search & verified ranking, ID & path traversal validation, dry-run/apply install/remove planning, missing entry guard, local .deb/.flatpakref single-package handler)"
 next_milestone = "Wire live Flatpak remote metadata cache and desktop GUI launcher"
