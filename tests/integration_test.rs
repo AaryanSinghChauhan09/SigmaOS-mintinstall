@@ -1,10 +1,79 @@
-//! Integration tests for SigmaOS-mintinstall.
+use std::fs;
+use std::path::Path;
 
-use sigmaos_mintinstall_lib::{Component, ComponentLifecycle};
+use sigmaos_mintinstall_lib::{
+    parse_catalog, plan_action, search_catalog, validate_app_id, validate_safe_path,
+    MintInstallError, PackageBackend,
+};
+
+const CATALOG: &str = "\
+sigmaos-office|SigmaOS Office|deb|office|2.4.0|true|Offline office suite\n\
+org.sigmaos.Writer|SigmaOS Writer|flatpak|office|1.2.0|false|Community document editor\n\
+org.sigmaos.Media|SigmaOS Media|flatpak|multimedia|3.0.1|true|Verified media player\n";
 
 #[test]
-fn component_initialises_and_runs() {
-    let mut c = Component::new();
-    c.init().expect("init should succeed");
-    c.run().expect("run should succeed after init");
+fn parse_and_search_ranks_verified_entries_first() {
+    // Arrange
+    let entries = parse_catalog(CATALOG).expect("valid catalog");
+
+    // Act
+    let office = search_catalog(&entries, None, Some("office"), None);
+    let flatpaks = search_catalog(&entries, None, None, Some(PackageBackend::Flatpak));
+
+    // Assert
+    assert_eq!(office.len(), 2);
+    assert!(office[0].verified);
+    assert_eq!(office[0].id, "sigmaos-office");
+    assert_eq!(flatpaks.len(), 2);
+}
+
+#[test]
+fn validate_app_id_rejects_malformed_and_traversal() {
+    // Arrange & Act
+    let bad_deb = validate_app_id("Bad_Pkg", PackageBackend::Deb);
+    let bad_flatpak = validate_app_id("notreverse", PackageBackend::Flatpak);
+    let bad_path = validate_safe_path(Path::new("../catalog.txt"));
+
+    // Assert
+    assert!(matches!(bad_deb, Err(MintInstallError::InvalidId(_))));
+    assert!(matches!(bad_flatpak, Err(MintInstallError::InvalidId(_))));
+    assert!(matches!(bad_path, Err(MintInstallError::UnsafePath(_))));
+}
+
+#[test]
+fn plan_action_respects_dry_run_and_writes_audit_on_apply() {
+    // Arrange
+    let entries = parse_catalog(CATALOG).expect("valid catalog");
+    let log_path = std::env::temp_dir().join("sigmaos_mintinstall_audit.log");
+    let _ = fs::remove_file(&log_path);
+
+    // Act
+    let dry = plan_action(&entries, "org.sigmaos.Media", true, true, Some(&log_path))
+        .expect("dry plan succeeds");
+    let exists_dry = log_path.exists();
+    let applied = plan_action(&entries, "org.sigmaos.Media", false, false, Some(&log_path))
+        .expect("apply plan succeeds");
+    let exists_apply = log_path.exists();
+    let _ = fs::remove_file(&log_path);
+
+    // Assert
+    assert!(dry.dry_run);
+    assert_eq!(dry.command[0], "flatpak");
+    assert!(!exists_dry);
+    assert!(!applied.dry_run);
+    assert_eq!(applied.action, "remove");
+    assert!(exists_apply);
+}
+
+#[test]
+fn unknown_catalog_entry_returns_not_found() {
+    // Arrange
+    let entries = parse_catalog(CATALOG).expect("valid catalog");
+
+    // Act
+    let err = plan_action(&entries, "nonexistent-pkg", true, true, None)
+        .expect_err("unknown id must fail");
+
+    // Assert
+    assert_eq!(err, MintInstallError::NotFound("nonexistent-pkg".into()));
 }

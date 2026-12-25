@@ -1,17 +1,17 @@
 [component]
 name = "SigmaOS-mintinstall"
 tier = 2
-stability = "scaffold"
+stability = "beta"
 language = "rust"
 license = "GPL-3.0-or-later"
 description = "SigmaOS curated software catalog & Flatpak/deb installer frontend"
 upstream = []
 
 [contract]
-provides = ["mintinstall","software-catalog" "flatpak-deb-frontend"]
-depends_on = ["SigmaOS-packages","SigmaOS-apt-cache"]
+provides = ["mintinstall", "software-catalog", "flatpak-deb-frontend"]
+depends_on = ["SigmaOS-packages", "SigmaOS-apt-cache"]
 
 [maturity]
-status = "Scaffold"
-test_evidence = "Compiles and passes AAA unit tests"
-next_milestone = "Hardware and runtime integration"
+status = "Implemented"
+test_evidence = "cargo test --offline (4 AAA integration tests: catalog search & verified ranking, ID & path traversal validation, dry-run/apply install/remove planning, missing entry guard)"
+next_milestone = "Wire live Flatpak remote metadata cache and desktop GUI launcher"
