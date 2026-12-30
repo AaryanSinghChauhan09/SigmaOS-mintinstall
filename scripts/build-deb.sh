@@ -73,9 +73,11 @@ Architecture: ${ARCH}
 Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
-Depends: DEPENDS
-Description: SigmaOS curated software catalog
- Mint-style .deb and Flatpak installer frontend
+Depends: libc6
+Description: curated software catalog and installer frontend
+ sigmaos-mintinstall browses a curated software catalog and
+ installs .deb and Flatpak packages: search, detail views, and
+ transactional install/remove with clean error reporting.
 CTL
 
 mkdir -p "$OUT"
