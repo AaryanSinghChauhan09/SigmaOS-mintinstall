@@ -8,18 +8,18 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-mintinstall
 - **Description:** SigmaOS curated software catalog & Flatpak/deb installer frontend
-- **Implementation:** Rust — 3 source file(s), ~584 LOC
+- **Implementation:** Rust — 3 source file(s), ~656 LOC + 2 shell script(s), ~183 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** chore: scaffold SigmaOS-mintinstall component (2026-12-25)
-- **Working tree:** 12 uncommitted change(s)
+- **Last commit:** docs(wiki): add _Sidebar.md navigation generated from wiki pages (2027-01-01)
+- **Working tree:** clean
 
 ## Connection status
 
 - **Origin:** https://github.com/AaryanSinghChauhan09/SigmaOS-mintinstall.git
 - **Unpushed commits:** 0
 - **Registry:** declared in COMPONENTS.toml
-- **Interconnect:** **MISSING** `tools-sigmaos.sh`
+- **Interconnect:** `tools-sigmaos.sh` present
 - **Provides:** mintinstall, software-catalog, flatpak-deb-frontend
 - **Depends on:** SigmaOS-packages, SigmaOS-apt-cache
 
@@ -27,7 +27,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Declared maturity:** `Implemented`
 - **Next milestone:** Wire live Flatpak remote metadata cache and desktop GUI launcher
-- **Test evidence:** cargo test --offline (4 AAA integration tests: catalog search & verified ranking, ID & path traversal validation, dry-run/apply install/remove planning, missing entry guard)
+- **Test evidence:** cargo test --offline (5 AAA integration tests: catalog search & verified ranking, ID & path traversal validation, dry-run/apply install/remove planning, missing entry guard, local .deb/.flatpakref single-package handler)
 - Declared next milestone: Wire live Flatpak remote metadata cache and desktop GUI launcher
 - Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
 - Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
