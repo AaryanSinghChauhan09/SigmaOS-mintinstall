@@ -1,6 +1,7 @@
 ## SigmaOS-mintinstall
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-mintinstall — Development Plan
 - [MINTINSTALL_Wiki](MINTINSTALL_Wiki.md) — SigmaOS-mintinstall Component Wiki
 - [Regression-matrix](Regression-matrix.md) — SigmaOS-mintinstall — Regression Matrix
 - [SIGMAOS-MINTINSTALL_Wiki](SIGMAOS-MINTINSTALL_Wiki.md) — SigmaOS-SigmaOS-mintinstall Component Wiki
