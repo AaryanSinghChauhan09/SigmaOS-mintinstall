@@ -1,0 +1,1 @@
+**SigmaOS-mintinstall** · [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-mintinstall) · [Issues](https://github.com/AaryanSinghChauhan09/SigmaOS-mintinstall/issues) · [SigmaOS Wiki](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)
